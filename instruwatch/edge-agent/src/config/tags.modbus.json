@@ -1,0 +1,46 @@
+[
+  {
+    "tagId": "FIC-101",
+    "tagName": "FIC-101",
+    "deviceId": "plc-reactor-01",
+    "unit": "m³/h",
+    "register": 0,
+    "registerType": "holding",
+    "scale": 0.01,
+    "offset": 0,
+    "scanRateMs": 1000
+  },
+  {
+    "tagId": "PIC-201",
+    "tagName": "PIC-201",
+    "deviceId": "plc-reactor-01",
+    "unit": "bar",
+    "register": 1,
+    "registerType": "holding",
+    "scale": 0.001,
+    "offset": 0,
+    "scanRateMs": 1000
+  },
+  {
+    "tagId": "TIC-301",
+    "tagName": "TIC-301",
+    "deviceId": "plc-reactor-01",
+    "unit": "°C",
+    "register": 2,
+    "registerType": "holding",
+    "scale": 0.1,
+    "offset": -50,
+    "scanRateMs": 2000
+  },
+  {
+    "tagId": "LIC-401",
+    "tagName": "LIC-401",
+    "deviceId": "plc-reactor-01",
+    "unit": "%",
+    "register": 3,
+    "registerType": "holding",
+    "scale": 0.01,
+    "offset": 0,
+    "scanRateMs": 2000
+  }
+]

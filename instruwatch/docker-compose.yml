@@ -1,0 +1,98 @@
+version: '3.9'
+
+services:
+  # Time-series database for sensor tag data
+  influxdb:
+    image: influxdb:2.7
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: instruwatch123
+      DOCKER_INFLUXDB_INIT_ORG: instruwatch
+      DOCKER_INFLUXDB_INIT_BUCKET: tags
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: instruwatch-super-secret-token
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+
+  # Relational DB for users, alarms, devices, configs
+  postgres:
+    image: postgres:15
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: instruwatch
+      POSTGRES_USER: instruwatch
+      POSTGRES_PASSWORD: instruwatch123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./api-gateway/src/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+
+  # MQTT broker for edge-to-cloud communication
+  mqtt:
+    image: emqx/emqx:5.3.0
+    ports:
+      - "1883:1883"   # MQTT
+      - "8083:8083"   # WebSocket
+      - "18083:18083" # Dashboard
+    environment:
+      EMQX_NAME: instruwatch-broker
+      EMQX_HOST: 127.0.0.1
+    volumes:
+      - emqx_data:/opt/emqx/data
+
+  # Redis for alarm state cache and pub/sub
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass instruwatch123
+
+  # API Gateway (Node.js)
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: instruwatch-super-secret-token
+      INFLUX_ORG: instruwatch
+      INFLUX_BUCKET: tags
+      POSTGRES_URL: postgresql://instruwatch:instruwatch123@postgres:5432/instruwatch
+      MQTT_URL: mqtt://mqtt:1883
+      REDIS_URL: redis://:instruwatch123@redis:6379
+      JWT_SECRET: change-me-in-production
+    depends_on:
+      - influxdb
+      - postgres
+      - mqtt
+      - redis
+
+  # ML Service (Python/FastAPI)
+  ml-service:
+    build: ./ml-service
+    ports:
+      - "8000:8000"
+    environment:
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: instruwatch-super-secret-token
+      INFLUX_ORG: instruwatch
+      INFLUX_BUCKET: tags
+    depends_on:
+      - influxdb
+
+  # Frontend (served via Nginx in production)
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  influxdb_data:
+  postgres_data:
+  emqx_data:

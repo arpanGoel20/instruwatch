@@ -1,0 +1,26 @@
+[
+  {
+    "tagId": "AIT-501",
+    "tagName": "AIT-501",
+    "deviceId": "opcua-server-01",
+    "unit": "ppm",
+    "nodeId": "ns=2;s=Analyzer.O2.PV",
+    "scanRateMs": 5000
+  },
+  {
+    "tagId": "VSD-601",
+    "tagName": "VSD-601",
+    "deviceId": "opcua-server-01",
+    "unit": "rpm",
+    "nodeId": "ns=2;s=Pump.Speed.PV",
+    "scanRateMs": 1000
+  },
+  {
+    "tagId": "WIC-701",
+    "tagName": "WIC-701",
+    "deviceId": "opcua-server-01",
+    "unit": "kg/h",
+    "nodeId": "ns=2;s=Feeder.Weight.PV",
+    "scanRateMs": 2000
+  }
+]
