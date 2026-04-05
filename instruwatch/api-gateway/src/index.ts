@@ -12,6 +12,7 @@ import { anomaliesRoutes } from './routes/anomalies';
 import { setupWebSocketHandler } from './websocket/handler';
 import { mqttService } from './services/mqtt';
 import { logger } from './config';
+import { seed } from './db/seed';
 
 const app = express();
 const httpServer = createServer(app);
@@ -41,12 +42,24 @@ const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
 setupWebSocketHandler(wss);
 
 // ─── MQTT (edge → cloud ingestion) ────────────────────────────────────────
-mqttService.connect();
 
 // ─── Start ──────────────────────────────────────────────────────────────────
 const PORT = parseInt(process.env.PORT || '4000', 10);
-httpServer.listen(PORT, () => {
-  logger.info(`API gateway running on port ${PORT}`);
-});
+
+(async () => {
+  try {
+    await seed();
+    logger.info('Database seed complete');
+  } catch (err) {
+    logger.error('Database seed failed', { err: err instanceof Error ? err.message : err });
+    process.exit(1);
+  }
+
+  mqttService.connect();
+
+  httpServer.listen(PORT, () => {
+    logger.info(`API gateway running on port ${PORT}`);
+  });
+})();
 
 export { app, httpServer };

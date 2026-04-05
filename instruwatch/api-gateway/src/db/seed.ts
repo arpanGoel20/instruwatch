@@ -21,7 +21,23 @@ async function initPassword() {
   DEMO_PASSWORD = await bcrypt.hash('instruwatch123', 10);
 }
 
-async function seed() {
+async function waitForDatabase(retries = 12, delayMs = 2500) {
+  for (let attempt = 1; attempt <= retries; attempt += 1) {
+    try {
+      await pool.query('SELECT 1');
+      return;
+    } catch (err) {
+      console.warn(`Postgres unavailable, retrying (${attempt}/${retries})...`);
+      if (attempt === retries) {
+        throw new Error('Unable to connect to Postgres after multiple attempts');
+      }
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+}
+
+export async function seed() {
+  await waitForDatabase();
   await initPassword();
   const client = await pool.connect();
   try {
@@ -106,4 +122,6 @@ async function seed() {
   }
 }
 
-seed();
+if (require.main === module) {
+  seed();
+}
