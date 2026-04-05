@@ -91,7 +91,10 @@ export class ModbusDriver {
         });
 
         // Attempt reconnect on connection errors
-        if ((err as NodeJS.ErrnoException).errno === 'ECONNRESET') {
+        const modbusError = err as NodeJS.ErrnoException;
+        const errorCode = typeof modbusError.code === 'string' ? modbusError.code : undefined;
+        const errorErrno = typeof modbusError.errno === 'string' ? modbusError.errno : undefined;
+        if (errorCode === 'ECONNRESET' || errorErrno === 'ECONNRESET') {
           this.isConnected = false;
           await this.connect();
         }
